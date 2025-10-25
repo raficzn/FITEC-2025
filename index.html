@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Fitec: Economia Colaborativa e Consumo Consciente</title>
+    <style>
+        
+        body {
+            font-family: 'Courier New', monospace; 
+            background-color: #000000; 
+            color: #00FF00; 
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            image-rendering: pixelated; 
+            transition: background-color 0.5s, color 0.5s; 
+            overflow: hidden; 
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 2px solid #00FF00;
+            padding: 20px;
+            background-color: #111111; 
+            box-shadow: 0 0 10px #00FF00; 
+            transition: border-color 0.5s, box-shadow 0.5s, background-color 0.5s;
+            position: relative;
+            z-index: 1;
+        }
+        h1, h2 {
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .question {
+            font-size: 18px;
+            margin: 20px 0;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        button {
+            background-color: #333333;
+            color: #00FF00;
+            border: 1px solid #00FF00;
+            padding: 10px;
+            font-family: inherit;
+            font-size: 16px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background-color 0.5s, color 0.5s, border-color 0.5s;
+        }
+        button:hover {
+            background-color: #00FF00;
+            color: #000000;
+        }
+        .notification {
+            margin: 20px 0;
+            padding: 10px;
+            border: 1px solid #FFFF00; /* Amarelo para sucesso */
+            background-color: #222222;
+            display: none;
+            transition: border-color 0.5s, background-color 0.5s;
+        }
+        .error {
+            border-color: #FF0000; 
+        }
+        .success {
+            border-color: #00FF00;
+        }
+        .result {
+            font-size: 20px;
+            margin: 20px 0;
+        }
+        .reward {
+            font-size: 24px;
+            color: #00FF00; 
+        }
+        .credits {
+            font-size: 12px; /* Pequeno, como em sites grandes */
+            margin-top: 10px;
+            color: #00FF00;
+            text-transform: uppercase;
+        }
+        
+        .red-theme {
+            background-color: #220000; 
+            color: #FF0000; 
+        }
+        .red-theme .container {
+            border-color: #FF0000;
+            box-shadow: 0 0 10px #FF0000;
+            background-color: #330000; 
+        }
+        .red-theme button {
+            color: #FF0000;
+            border-color: #FF0000;
+        }
+        .red-theme button:hover {
+            background-color: #FF0000;
+            color: #000000;
+        }
+        .red-theme .notification {
+            border-color: #FF0000;
+            background-color: #440000;
+        }
+        .red-theme .reward {
+            color: #FF0000;
+        }
+        .red-theme .credits {
+            color: #FF0000;
+        }
+ 
+        .emoji-rain {
+            position: absolute;
+            top: -50px;
+            font-size: 30px;
+            animation: fall 3s linear infinite;
+            z-index: 10;
+        }
+  
+        .sad-emoji-rain {
+            position: absolute;
+            top: -50px;
+            font-size: 30px;
+            animation: fall 3s linear infinite;
+            z-index: 10;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-50px); opacity: 1; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+       
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="blink">QUIZ FITEC: ECONOMIA COLABORATIVA E CONSUMO CONSCIENTE</h1>
+        <div id="quiz">
+            <div id="question-container">
+                <h2 id="question-number">Pergunta 1/8</h2>
+                <p class="question" id="question-text">O que é economia colaborativa?</p>
+                <div class="options">
+                    <button onclick="checkAnswer('a')">a) Compartilhar recursos e serviços via aplicativos, como Uber ou Airbnb.</button>
+                    <button onclick="checkAnswer('b')">b) Comprar produtos em grandes quantidades para economizar.</button>
+                    <button onclick="checkAnswer('c')">c) Produzir bens em fábricas locais.</button>
+                    <button onclick="checkAnswer('d')">d) Vender itens usados em mercados tradicionais.</button>
+                </div>
+            </div>
+            <div class="notification" id="notification">
+                <p id="notification-text"></p>
+                <button id="next-btn" onclick="nextQuestion()">PRÓXIMO</button>
+            </div>
+        </div>
+        <div id="result" style="display: none;">
+            <h2>RESULTADO FINAL</h2>
+            <p class="result" id="score">Você acertou X/8 perguntas.</p>
+            <p id="reward-message"></p>
+            <p class="credits">Criado por: Raphael Gil / Rhyan Lisboa</p>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "O que é economia colaborativa?",
+                options: {
+                    a: "Compartilhar recursos e serviços via aplicativos, como Uber ou Airbnb.",
+                    b: "Comprar produtos em grandes quantidades para economizar.",
+                    c: "Produzir bens em fábricas locais.",
+                    d: "Vender itens usados em mercados tradicionais."
+                },
+                correct: "a"
+            },
+            {
+                question: "Qual aplicativo promove o consumo consciente ao reduzir o desperdício de alimentos?",
+                options: {
+                    a: "Instagram",
+                    b: "Too Good To Go",
+                    c: "TikTok",
+                    d: "Netflix"
+                },
+                correct: "b"
+            },
+            {
+                question: "O que significa 'consumo consciente' em relação a aplicativos?",
+                options: {
+                    a: "Comprar o máximo possível de itens.",
+                    b: "Escolher produtos e serviços que minimizem o impacto ambiental e social.",
+                    c: "Usar apps apenas para entretenimento.",
+                    d: "Compartilhar dados pessoais sem restrições."
+                },
+                correct: "b"
+            },
+            {
+                question: "Qual é um exemplo de economia colaborativa em transporte?",
+                options: {
+                    a: "Comprar um carro novo.",
+                    b: "Usar o Uber para compartilhar viagens.",
+                    c: "Dirigir sozinho em estradas.",
+                    d: "Alugar um táxi tradicional."
+                },
+                correct: "b"
+            },
+            {
+                question: "Como os aplicativos de economia colaborativa ajudam no consumo consciente?",
+                options: {
+                    a: "Aumentando o consumo de plástico.",
+                    b: "Promovendo o compartilhamento para reduzir a necessidade de possuir itens.",
+                    c: "Incentivando compras impulsivas.",
+                    d: "Focando apenas em vendas diretas."
+                },
+                correct: "b"
+            },
+            {
+                question: "Qual app permite alugar itens em vez de comprá-los, promovendo consumo consciente?",
+                options: {
+                    a: "Amazon",
+                    b: "Turo (para carros)",
+                    c: "Facebook Marketplace",
+                    d: "YouTube"
+                },
+                correct: "b"
+            },
+            {
+                question: "O que é 'sharing economy' em português?",
+                options: {
+                    a: "Economia de compartilhamento.",
+                    b: "Economia de produção.",
+                    c: "Economia de venda.",
+                    d: "Economia de consumo."
+                },
+                correct: "a"
+            },
+            {
+                question: "Como o consumo consciente via apps pode beneficiar o meio ambiente?",
+                options: {
+                    a: "Aumentando o uso de energia.",
+                    b: "Reduzindo o desperdício e reutilizando recursos.",
+                    c: "Promovendo viagens longas desnecessárias.",
+                    d: "Incentivando compras de itens descartáveis."
+                },
+                correct: "b"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        const questionContainer = document.getElementById('question-container');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notification-text');
+        const nextBtn = document.getElementById('next-btn');
+        const result = document.getElementById('result');
+        const scoreText = document.getElementById('score');
+        const rewardMessage = document.getElementById('reward-message');
+
+        function checkAnswer(selected) {
+            const correct = questions[currentQuestion].correct;
+            if (selected === correct) {
+                score++;
+                notificationText.textContent = "ACERTOU! Você ganhou um ponto! 🎉";
+                notification.className = "notification success";
+            } else {
+                notificationText.textContent = `ERROU! A resposta correta é: ${questions[currentQuestion].options[correct]}`;
+                notification.className = "notification error";
+            }
+            questionContainer.style.display = 'none';
+            notification.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                document.getElementById('question-number').textContent = `Pergunta ${currentQuestion + 1}/8`;
+                document.getElementById('question-text').textContent = questions[currentQuestion].question;
+                const options = document.querySelectorAll('.options button');
+                options.forEach((btn, index) => {
+                    const key = String.fromCharCode(97 + index); // a, b, c, d
+                    btn.textContent = `${key}) ${questions[currentQuestion].options[key]}`;
+                });
+                notification.style.display = 'none';
+                questionContainer.style.display = 'block';
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz').style.display = 'none';
+            result.style.display = 'block';
+            scoreText.textContent = `Você acertou ${score}/8 perguntas.`;
+            if (score >= 6) {
+                rewardMessage.innerHTML = '<span class="reward">PARABÉNS! Você concluiu o quiz com sucesso e ganhou a recompensa: Copo personalizado FITEC/2025! 🏆</span>';
+                startEmojiRain(); 
+            } else {
+                document.body.classList.add('red-theme'); 
+                rewardMessage.innerHTML = '<span style="color: #FF0000;">Infelizmente, você não ganhou a recompensa. Tente novamente! 😢😭😞😔💔😿</span>';
+                startSadEmojiRain(); 
+            }
+        }
+
+        function startEmojiRain() {
+            const emojis = ['🏆', '🎉', '😊', '🥳', '💯', '🎊', '🙌', '😄', '🌟', '💪', '🔥', '✨', '🎈', '👏', '😎']; 
+            for (let i = 0; i < 50; i++) { 
+                setTimeout(() => {
+                    const emoji = document.createElement('div');
+                    emoji.className = 'emoji-rain';
+                    emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    emoji.style.left = Math.random() * 100 + 'vw'; 
+                    emoji.style.animationDelay = Math.random() * 2 + 's'; 
+                    document.body.appendChild(emoji);
+                    setTimeout(() => {
+                        emoji.remove(); 
+                    }, 3000);
+                }, i * 100); 
+            }
+        }
+
+        function startSadEmojiRain() {
+            const sadEmojis = ['😢', '😭', '😞', '😔', '💔', '😿', '😥', '😓', '😩', '😫']; 
+            for (let i = 0; i < 50; i++) { 
+                setTimeout(() => {
+                    const emoji = document.createElement('div');
+                    emoji.className = 'sad-emoji-rain';
+                    emoji.textContent = sadEmojis[Math.floor(Math.random() * sadEmojis.length)];
+                    emoji.style.left = Math.random() * 100 + 'vw'; 
+                    emoji.style.animationDelay = Math.random() * 2 + 's'; 
+                    document.body.appendChild(emoji);
+                    setTimeout(() => {
+                        emoji.remove(); 
+                    }, 3000);
+                }, i * 100); 
+            }
+        }
+    </script>
+</body>
+</html>
